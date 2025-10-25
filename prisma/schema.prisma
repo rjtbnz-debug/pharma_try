@@ -1,0 +1,232 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = []
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  REGIONAL_MANAGER
+  SUPPORT
+}
+
+enum PharmacyStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  FULFILLED
+  CANCELLED
+}
+
+enum BatchStatus {
+  AVAILABLE
+  LOW_STOCK
+  EXPIRED
+}
+
+enum NotificationType {
+  SYSTEM
+  ORDER
+  STOCK
+}
+
+model Admin {
+  id            String         @id @default(uuid())
+  email         String         @unique
+  passwordHash  String
+  firstName     String?
+  lastName      String?
+  phone         String?
+  role          AdminRole      @default(SUPPORT)
+  isActive      Boolean        @default(true)
+  lastLoginAt   DateTime?
+  metadata      Json?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  ownedPharmacies Pharmacy[]   @relation("AdminOwnedPharmacies")
+  notifications Notification[] @relation("NotificationAdmin")
+  refreshTokens RefreshToken[] @relation("AdminRefreshTokens")
+  createdOrders Order[]        @relation("AdminOrdersCreated")
+}
+
+model Pharmacy {
+  id             String            @id @default(uuid())
+  ownerAdminId   String?
+  name           String
+  email          String?
+  phone          String?
+  supportEmail   String?
+  licenseNumber  String            @unique
+  registrationNo String?
+  addressLine1   String
+  addressLine2   String?
+  city           String
+  state          String
+  postalCode     String
+  country        String
+  status         PharmacyStatus    @default(PENDING)
+  isActive       Boolean           @default(true)
+  isVerified     Boolean           @default(false)
+  metadata       Json?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  ownerAdmin     Admin?            @relation("AdminOwnedPharmacies", fields: [ownerAdminId], references: [id], onDelete: SetNull)
+  profile        PharmacyProfile?
+  medicines      Medicine[]
+  batches        MedicineBatch[]
+  orders         Order[]
+  notifications  Notification[]    @relation("NotificationPharmacy")
+  refreshTokens  RefreshToken[]    @relation("PharmacyRefreshTokens")
+
+  @@index([status], name: "pharmacy_status_idx")
+  @@index([city], name: "pharmacy_city_idx")
+}
+
+model PharmacyProfile {
+  id             String   @id @default(uuid())
+  pharmacyId     String   @unique
+  contactName    String?
+  contactEmail   String?
+  contactPhone   String?
+  operatingHours String?
+  website        String?
+  deliveryInfo   String?
+  logoUrl        String?
+  documentUrls   Json?
+  licenseExpiry  DateTime?
+  establishedAt  DateTime?
+  metadata       Json?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  pharmacy       Pharmacy @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+}
+
+model Medicine {
+  id                     String          @id @default(uuid())
+  pharmacyId             String
+  name                   String
+  sku                    String
+  description            String?
+  category               String?
+  unit                   String?
+  price                  Decimal        @default(0)
+  minStock               Int            @default(0)
+  isPrescriptionRequired Boolean        @default(false)
+  isActive               Boolean        @default(true)
+  metadata               Json?
+  createdAt              DateTime       @default(now())
+  updatedAt              DateTime       @updatedAt
+  pharmacy               Pharmacy       @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+  batches                MedicineBatch[]
+  orderItems             OrderItem[]
+
+  @@unique([pharmacyId, sku], name: "medicine_pharmacy_sku_key")
+  @@index([sku], name: "medicine_sku_idx")
+  @@index([pharmacyId], name: "medicine_pharmacy_idx")
+}
+
+model MedicineBatch {
+  id                String       @id @default(uuid())
+  medicineId        String
+  pharmacyId        String
+  batchNumber       String
+  status            BatchStatus  @default(AVAILABLE)
+  quantity          Int          @default(0)
+  availableQuantity Int          @default(0)
+  costPrice         Decimal      @default(0)
+  price             Decimal      @default(0)
+  manufactureDate   DateTime?
+  expiryDate        DateTime
+  metadata          Json?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  medicine          Medicine     @relation(fields: [medicineId], references: [id], onDelete: Cascade)
+  pharmacy          Pharmacy     @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+  orderItems        OrderItem[]  @relation("BatchOrderItems")
+
+  @@unique([medicineId, batchNumber], name: "medicine_batch_unique")
+  @@index([pharmacyId], name: "batch_pharmacy_idx")
+  @@index([expiryDate], name: "batch_expiry_idx")
+}
+
+model Order {
+  id               String      @id @default(uuid())
+  orderNumber      String      @unique
+  pharmacyId       String
+  createdByAdminId String?
+  status           OrderStatus @default(PENDING)
+  subtotal         Decimal     @default(0)
+  tax              Decimal     @default(0)
+  totalAmount      Decimal     @default(0)
+  notes            String?
+  metadata         Json?
+  placedAt         DateTime    @default(now())
+  fulfilledAt      DateTime?
+  cancelledAt      DateTime?
+  statusUpdatedAt  DateTime?
+  pharmacy         Pharmacy    @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+  createdByAdmin   Admin?      @relation("AdminOrdersCreated", fields: [createdByAdminId], references: [id], onDelete: SetNull)
+  items            OrderItem[]
+
+  @@index([status], name: "order_status_idx")
+  @@index([pharmacyId], name: "order_pharmacy_idx")
+}
+
+model OrderItem {
+  id               String      @id @default(uuid())
+  orderId          String
+  medicineId       String
+  medicineBatchId  String?
+  quantity         Int
+  unitPrice        Decimal
+  discount         Decimal     @default(0)
+  totalPrice       Decimal
+  metadata         Json?
+  order            Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  medicine         Medicine    @relation(fields: [medicineId], references: [id], onDelete: Restrict)
+  medicineBatch    MedicineBatch? @relation("BatchOrderItems", fields: [medicineBatchId], references: [id], onDelete: SetNull)
+
+  @@index([medicineId], name: "order_item_medicine_idx")
+}
+
+model Notification {
+  id           String           @id @default(uuid())
+  adminId      String?
+  pharmacyId   String?
+  type         NotificationType
+  title        String?
+  message      String
+  isRead       Boolean          @default(false)
+  metadata     Json?
+  createdAt    DateTime         @default(now())
+  admin        Admin?           @relation("NotificationAdmin", fields: [adminId], references: [id], onDelete: Cascade)
+  pharmacy     Pharmacy?        @relation("NotificationPharmacy", fields: [pharmacyId], references: [id], onDelete: Cascade)
+
+  @@index([adminId], name: "notification_admin_idx")
+  @@index([pharmacyId], name: "notification_pharmacy_idx")
+}
+
+model RefreshToken {
+  id          String    @id @default(uuid())
+  adminId     String?
+  pharmacyId  String?
+  token       String    @unique
+  issuedAt    DateTime  @default(now())
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  metadata    Json?
+  admin       Admin?    @relation("AdminRefreshTokens", fields: [adminId], references: [id], onDelete: Cascade)
+  pharmacy    Pharmacy? @relation("PharmacyRefreshTokens", fields: [pharmacyId], references: [id], onDelete: Cascade)
+
+  @@index([adminId], name: "refresh_token_admin_idx")
+  @@index([pharmacyId], name: "refresh_token_pharmacy_idx")
+}
