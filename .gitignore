@@ -1,0 +1,17 @@
+# Node
+node_modules/
+**/node_modules/
+*.log
+pnpm-lock.yaml
+yarn.lock
+
+# Build outputs
+dist/
+**/dist/
+coverage/
+.vite
+
+# Env files
+*.env
+backend/.env
+web-admin/.env
