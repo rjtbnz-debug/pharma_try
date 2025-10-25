@@ -1,0 +1,23 @@
+{
+  "name": "@pharma-try/web-admin",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Web admin interface for pharma_try",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "dev": "ts-node src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.5",
+    "@types/react": "^18.2.48",
+    "@types/react-dom": "^18.2.18",
+    "ts-node": "^10.9.2"
+  }
+}
