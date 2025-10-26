@@ -1,0 +1,9 @@
+{
+  "name": "pharma-try-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "lint": "echo \"mobile lint placeholder\"",
+    "test": "echo \"mobile test placeholder\""
+  }
+}
