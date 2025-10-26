@@ -1,47 +1,107 @@
 import { apiClient } from '@/api/client';
+import { Pharmacy } from '@/types/pharmacy';
 
-interface SignInRequest {
+export interface PharmacyDocumentsPayload {
+  pharmacyLicenseUrl?: string;
+  businessPermitUrl?: string;
+  accreditationCertificateUrl?: string;
+  additionalDocumentUrl?: string;
+}
+
+export interface SignInRequest {
   email: string;
   password: string;
 }
 
-interface SignInResponse {
-  token: string;
+export interface SignInResponse {
+  accessToken: string;
+  refreshToken: string;
+  pharmacy: Pharmacy;
 }
+
+export interface RegisterPharmacyRequest {
+  name: string;
+  email: string;
+  password: string;
+  phone?: string;
+  licenseNumber?: string;
+  address?: string;
+  documents?: PharmacyDocumentsPayload;
+  additionalNotes?: string;
+}
+
+export interface RegisterPharmacyResponse {
+  pharmacy: Pharmacy;
+  message?: string;
+}
+
+export interface ResubmitPharmacyDocumentsRequest {
+  email: string;
+  documents: PharmacyDocumentsPayload;
+  additionalNotes?: string;
+  contactName?: string;
+  contactPhone?: string;
+  licenseNumber?: string;
+  address?: string;
+}
+
+export interface ResubmitPharmacyDocumentsResponse {
+  pharmacy: Pharmacy;
+  message?: string;
+}
+
+export interface GetCurrentPharmacyResponse {
+  pharmacy: Pharmacy;
+}
+
+export interface LogoutRequest {
+  refreshToken: string;
+}
+
+const AUTH_ROUTES = {
+  register: '/auth/pharmacy/register',
+  login: '/auth/pharmacy/login',
+  logout: '/auth/logout',
+  currentPharmacy: '/pharmacies/me',
+  resubmitDocuments: '/pharmacies/resubmit'
+} as const;
 
 export const authApi = {
   async signInWithEmail({ email, password }: SignInRequest): Promise<SignInResponse> {
-    // Placeholder implementation. Replace with real API integration when available.
-    if (!email || !password) {
-      throw new Error('Email and password are required');
-    }
+    const response = await apiClient.post<SignInResponse>(AUTH_ROUTES.login, {
+      email,
+      password
+    });
 
-    if (__DEV__) {
-      // Simulate network latency in development to help test loading states.
-      await new Promise((resolve) => setTimeout(resolve, 600));
-    }
+    return response.data;
+  },
 
-    // Example of using the configured API client
+  async registerPharmacy(payload: RegisterPharmacyRequest): Promise<RegisterPharmacyResponse> {
+    const response = await apiClient.post<RegisterPharmacyResponse>(AUTH_ROUTES.register, payload);
+    return response.data;
+  },
+
+  async resubmitPharmacyDocuments(
+    payload: ResubmitPharmacyDocumentsRequest
+  ): Promise<ResubmitPharmacyDocumentsResponse> {
+    const response = await apiClient.post<ResubmitPharmacyDocumentsResponse>(
+      AUTH_ROUTES.resubmitDocuments,
+      payload
+    );
+
+    return response.data;
+  },
+
+  async getCurrentPharmacy(): Promise<GetCurrentPharmacyResponse> {
+    const response = await apiClient.get<GetCurrentPharmacyResponse>(AUTH_ROUTES.currentPharmacy);
+    return response.data;
+  },
+
+  async logout(payload: LogoutRequest): Promise<void> {
     try {
-      const response = await apiClient.post<SignInResponse>('/auth/sign-in', {
-        email,
-        password
-      });
-
-      return response.data;
-    } catch (error: unknown) {
-      const isNetworkError =
-        typeof error === 'object' &&
-        error !== null &&
-        'request' in error &&
-        !('response' in (error as Record<string, unknown>));
-
-      if (isNetworkError) {
-        // Fallback mocked token when API is not yet implemented or the network is offline.
-        return { token: 'mock-token' };
-      }
-
-      throw error;
+      await apiClient.post(AUTH_ROUTES.logout, payload);
+    } catch (error) {
+      // Logging out should not block client-side session clearing; swallow errors silently.
     }
   }
 };
