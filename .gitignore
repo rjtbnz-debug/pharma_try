@@ -1,0 +1,55 @@
+# General
+.DS_Store
+.idea/
+.vscode/
+*.log
+logs/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+.eggs/
+.installed.cfg
+*.egg
+.Python
+python.env
+.venv/
+venv/
+
+# Node / JavaScript
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment and secrets
+.env
+.env.*
+!env/.env.dev.example
+!env/.env.staging.example
+!env/.env.prod.example
+!env/.env.local.example
+
+# Docker
+**/*.pid
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+
+# Coverage / testing
+.coverage
+htmlcov/
+pytest_cache/
+coverage.xml
+
+# macOS
+Icon?
+Thumbs.db

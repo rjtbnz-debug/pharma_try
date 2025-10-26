@@ -1,0 +1,6 @@
+# Example values for Terraform deployment
+aws_region            = "us-east-1"
+environment           = "staging"
+project_slug          = "pharma-try"
+uploads_bucket_name   = "pharma-try-staging-uploads"
+enable_example_resources = true
