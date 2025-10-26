@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PharmaTry Mobile Ordering</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="branding">
+        <span class="app-logo" aria-hidden="true">💊</span>
+        <h1>PharmaTry Ordering</h1>
+      </div>
+      <div class="status-bar">
+        <span id="lastUpdatedLabel">Updated just now</span>
+        <button id="refreshButton" class="secondary-button" type="button">
+          Refresh Stock
+        </button>
+      </div>
+    </header>
+
+    <main class="app-layout">
+      <section class="catalog-panel" aria-labelledby="catalogHeading">
+        <div class="catalog-header">
+          <h2 id="catalogHeading">Medicine Catalog</h2>
+          <p class="catalog-subtitle">
+            Browse, search, and filter to find medicines available for ordering.
+          </p>
+        </div>
+
+        <div class="controls">
+          <div class="control-group">
+            <label for="searchInput">Search</label>
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="Search by medicine name"
+              autocomplete="off"
+            />
+          </div>
+          <div class="control-group">
+            <label for="categoryFilter">Category</label>
+            <select id="categoryFilter">
+              <option value="all">All categories</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="availabilityFilter">Availability</label>
+            <select id="availabilityFilter">
+              <option value="all">All statuses</option>
+              <option value="in-stock">In stock</option>
+              <option value="out-of-stock">Out of stock</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="catalogList" class="catalog-list" role="list"></div>
+      </section>
+
+      <section
+        class="detail-panel"
+        aria-labelledby="detailHeading"
+        data-default-state="true"
+      >
+        <h2 id="detailHeading">Product Details</h2>
+        <div id="detailContent" class="detail-content">
+          <p>Select a medicine to view its information and available batches.</p>
+        </div>
+      </section>
+
+      <aside class="cart-panel" aria-labelledby="cartHeading">
+        <h2 id="cartHeading">Order Cart</h2>
+        <div id="cartItems" class="cart-items" role="list"></div>
+        <div class="cart-summary">
+          <div class="cart-row">
+            <span>Item count</span>
+            <span id="cartItemCount">0</span>
+          </div>
+          <div class="cart-row total">
+            <span>Total</span>
+            <span id="cartTotal">$0.00</span>
+          </div>
+        </div>
+        <button id="submitOrderButton" class="primary-button" type="button">
+          Submit Order
+        </button>
+        <div id="orderFeedback" class="order-feedback" role="status"></div>
+      </aside>
+    </main>
+
+    <template id="catalogItemTemplate">
+      <article class="catalog-card" role="listitem">
+        <header>
+          <h3 class="product-name"></h3>
+          <span class="product-category"></span>
+        </header>
+        <div class="stock-info">
+          <span class="stock-level"></span>
+          <span class="stock-badge" hidden></span>
+        </div>
+        <div class="product-status"></div>
+      </article>
+    </template>
+
+    <template id="cartItemTemplate">
+      <div class="cart-item" role="listitem">
+        <div>
+          <div class="cart-item-name"></div>
+          <div class="cart-item-meta"></div>
+        </div>
+        <div class="cart-item-controls">
+          <label class="sr-only">Quantity</label>
+          <input type="number" class="cart-qty" min="1" step="1" />
+          <button type="button" class="text-button remove-button">Remove</button>
+        </div>
+      </div>
+    </template>
+
+    <script src="app.js" type="module"></script>
+  </body>
+</html>
